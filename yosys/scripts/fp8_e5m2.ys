@@ -1,0 +1,56 @@
+# ==============================================================================
+# SCRIPT DE SÍNTESIS YOSYS - FP8 ADDER (SkyWater 130nm)
+# ==============================================================================
+
+# 1. Cargar la biblioteca de celdas SkyWater
+read_liberty -lib technology/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+# 2. Cargar el diseño
+read_slang --top fp8_e5m2_adder -F scripts/fp8_e5m2.flist --allow-use-before-declare --ignore-assertions
+
+# [Alternativa por si falla read_slang]:
+# read_verilog -sv fp8_e5m2_adder.sv kogge_stone_adder_8bit.sv lod_7bit.sv (etc...)
+# ==============================================================================
+# 3. Flujo de Síntesis Estándar y Optimización Gruesa
+# ==============================================================================
+# En lugar de procesar a mano (proc; opt; techmap), usamos el comando 'synth'.
+# 'synth' ejecuta internamente docenas de pasadas avanzadas de optimización 
+# (wreduce, share, opt_clean, fsm, etc.) que preparan la lógica de forma óptima.
+synth -top fp8_e5m2_adder
+
+# 4. Aplanamiento (Obligatorio para que ABC optimice cruzando límites de bloques)
+flatten
+opt -purge
+
+# 5. Mapeo tecnológico a compuertas lógicas genéricas
+techmap
+opt -purge
+
+# 6. Mapeo de Flip-Flops (Mantenido por compatibilidad)
+dfflibmap -liberty technology/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+# ==============================================================================
+# 6. Mapeo y optimización lógica con ABC
+# -D 1 establece un objetivo de retardo para ABC; no es una medida de Fmax.
+# ==============================================================================
+abc -liberty technology/sky130_fd_sc_hd__tt_025C_1v80.lib -D 1
+
+# Limpieza profunda post-ABC
+opt_clean -purge
+
+# ==============================================================================
+# 7. REPORTES Y ANÁLISIS DEL CAMINO CRÍTICO
+# ==============================================================================
+
+# Crear el directorio de reportes si no existe (ejecutar en bash antes o dejar que tee falle si no existe)
+# Generar estadísticas de uso de celdas SkyWater
+tee -o reports/fp8_adder_e5m2_comb_stat.rpt stat -liberty technology/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+# Informar la ruta topológica más larga (no es un análisis STA de retardos)
+log "--------------------------------------------------------"
+log "  REPORTANDO EL CAMINO CRÍTICO (LONGEST TOPOLOGICAL PATH) "
+log "--------------------------------------------------------"
+tee -o reports/fp8_adder_e5m2_comb_critical_path.rpt ltp
+
+
+write_verilog -noattr ./build/fp8_e5m2_adder_synth.v

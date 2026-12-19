@@ -1,0 +1,29 @@
+
+12. Executing LTP pass (find longest path).
+
+Longest topological path in fp8_e4m3_adder (length=24):
+    0: \a_i [6]
+    1: $abc$2307$new_n51 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2333)
+    2: $abc$2307$new_n52 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2334)
+    3: $abc$2307$new_n54 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2336)
+    4: $abc$2307$new_n65 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2347)
+    5: $abc$2307$new_n116 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2398)
+    6: $abc$2307$new_n137 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2419)
+    7: $abc$2307$new_n138 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2420)
+    8: $abc$2307$new_n140 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2422)
+    9: $abc$2307$new_n142 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2424)
+   10: $abc$2307$new_n146 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2428)
+   11: $abc$2307$new_n161 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2443)
+   12: $abc$2307$new_n182 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2464)
+   13: $abc$2307$new_n185 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2467)
+   14: $abc$2307$new_n188 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2470)
+   15: $abc$2307$new_n193 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2475)
+   16: $abc$2307$new_n218 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2500)
+   17: $abc$2307$new_n236 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2518)
+   18: $abc$2307$new_n237 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2519)
+   19: $abc$2307$new_n240 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2522)
+   20: $abc$2307$new_n248 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2530)
+   21: $abc$2307$new_n273 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2555)
+   22: $abc$2307$new_n274 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2556)
+   23: $abc$2307$new_n277 (via $abc$2307$auto$blifparse.cc:397:parse_blif$2559)
+   24: \sum_o [3] (via $abc$2307$auto$blifparse.cc:397:parse_blif$2561)

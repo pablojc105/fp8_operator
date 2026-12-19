@@ -1,0 +1,69 @@
+# Core numerical computing and floating-point libraries
+numpy>=1.24.0                    # Essential for floating-point operations and arrays
+scipy>=1.10.0                    # Scientific computing library
+sympy>=1.12.0                    # Symbolic mathematics for exact calculations
+
+# Web framework and API development
+fastapi>=0.100.0                 # Modern web framework for building APIs
+uvicorn[standard]>=0.23.0        # ASGI server for FastAPI
+jinja2>=3.1.0                    # Template engine for web pages
+python-multipart>=0.0.6         # Form handling for web uploads
+
+# Data visualization and plotting
+matplotlib>=3.7.0                # 2D plotting library
+plotly>=5.15.0                   # Interactive plots for web visualization
+seaborn>=0.12.0                  # Statistical data visualization
+bokeh>=3.2.0                     # Interactive web plotting
+
+# Data processing and analysis
+pandas>=2.0.0                    # Data manipulation and analysis
+tables>=3.8.0                    # HDF5 support for large datasets
+
+# Hardware description and simulation support
+cocotb>=1.8.0                    # Python-based verification framework for hardware
+wavedrom>=2.0.3                  # Digital timing diagram generation
+bitstring>=4.0.0                 # Binary data manipulation
+
+# Testing and development tools
+pytest>=7.4.0                   # Testing framework
+pytest-cov>=4.1.0               # Coverage reporting
+pytest-asyncio>=0.21.0          # Async testing support
+black>=23.0.0                   # Code formatter
+flake8>=6.0.0                   # Linting
+mypy>=1.5.0                     # Type checking
+
+# Documentation generation
+sphinx>=7.0.0                   # Documentation generator
+sphinx-rtd-theme>=1.3.0         # Read the Docs theme
+myst-parser>=2.0.0              # Markdown support for Sphinx
+
+# Utilities and helpers
+click>=8.1.0                    # Command line interface creation
+rich>=13.0.0                    # Rich text and beautiful formatting
+tabulate>=0.9.0                 # Pretty-print tabular data
+tqdm>=4.65.0                    # Progress bars
+pyyaml>=6.0.0                   # YAML file parsing
+python-dotenv>=1.0.0            # Environment variable loading
+
+# Hardware simulation and modeling (optional but useful)
+myhdl>=0.11.0                   # Hardware description in Python
+pyverilog>=1.3.0                # Verilog parser and analysis
+
+# Scientific computing extensions
+numba>=0.57.0                   # JIT compilation for numerical functions
+cython>=0.29.0                  # C extensions for Python performance
+
+# Web frontend development support
+webassets>=2.0.0                # Asset management for web development
+cssmin>=0.2.0                   # CSS minification
+jsmin>=3.0.0                    # JavaScript minification
+
+# Additional floating-point specific libraries
+decimal>=1.70                   # Arbitrary precision decimal arithmetic
+fractions>=1.0                  # Rational number arithmetic
+gmpy2>=2.1.0                    # Multiple-precision arithmetic (if available)
+
+# Development and debugging
+ipython>=8.0.0                  # Enhanced interactive Python shell
+jupyter>=1.0.0                  # Jupyter notebook support
+notebook>=6.5.0                 # Jupyter notebook interface

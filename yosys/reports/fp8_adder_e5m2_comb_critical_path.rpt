@@ -1,0 +1,32 @@
+
+12. Executing LTP pass (find longest path).
+
+Longest topological path in fp8_e5m2_adder (length=27):
+    0: \a_i [6]
+    1: $abc$2330$new_n43 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2348)
+    2: $abc$2330$new_n45 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2350)
+    3: $abc$2330$new_n56 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2361)
+    4: $abc$2330$new_n60 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2365)
+    5: $abc$2330$new_n94 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2399)
+    6: $abc$2330$new_n105 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2410)
+    7: $abc$2330$new_n119 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2424)
+    8: $abc$2330$new_n122 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2427)
+    9: $abc$2330$new_n123 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2428)
+   10: $abc$2330$new_n124 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2429)
+   11: $abc$2330$new_n125 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2430)
+   12: $abc$2330$new_n129 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2434)
+   13: $abc$2330$new_n132 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2437)
+   14: $abc$2330$new_n146 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2451)
+   15: $abc$2330$new_n148 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2453)
+   16: $abc$2330$new_n155 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2460)
+   17: $abc$2330$new_n164 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2469)
+   18: $abc$2330$new_n169 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2474)
+   19: $abc$2330$new_n181 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2486)
+   20: $abc$2330$new_n183 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2488)
+   21: $abc$2330$new_n191 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2496)
+   22: $abc$2330$new_n198 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2503)
+   23: $abc$2330$new_n209 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2514)
+   24: $abc$2330$new_n224 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2529)
+   25: $abc$2330$new_n226 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2531)
+   26: $abc$2330$new_n234 (via $abc$2330$auto$blifparse.cc:397:parse_blif$2539)
+   27: \sum_o [6] (via $abc$2330$auto$blifparse.cc:397:parse_blif$2540)

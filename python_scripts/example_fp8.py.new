@@ -1,0 +1,46 @@
+"""Concrete FP8 examples for the FloatingPoint library."""
+
+import os
+import sys
+
+# Add the parent directory to path for development
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import fplib
+
+
+def main():
+    """Demonstrate the FP8 formats now exposed by the package."""
+    print("FloatingPoint Library FP8 Examples")
+    print("=" * 40)
+
+    print("\n1. Creating FP8 E4M3 values:")
+    a = fplib.FP8E4M3(1.5)
+    b = fplib.FP8E4M3(2.0)
+    print(f"FP8E4M3(1.5): {a.binary} -> {a.to_float()}")
+    print(f"FP8E4M3(2.0): {b.binary} -> {b.to_float()}")
+
+    print("\n2. Creating FP8 E5M2 values:")
+    c = fplib.FP8E5M2(1.25)
+    d = fplib.FP8E5M2(0.5)
+    print(f"FP8E5M2(1.25): {c.binary} -> {c.to_float()}")
+    print(f"FP8E5M2(0.5): {d.binary} -> {d.to_float()}")
+
+    print("\n3. Special values:")
+    zero = fplib.FP8(0.0)
+    inf = fplib.FP8(float("inf"))
+    nan = fplib.FP8(float("nan"))
+    print(f"Zero: {zero.binary} (is_zero={zero.is_zero()})")
+    print(f"Inf: {inf.binary} (is_infinity={inf.is_infinity()})")
+    print(f"NaN: {nan.binary} (is_nan={nan.is_nan()})")
+
+    print("\n4. Arithmetic using the public engine:")
+    engine = fplib.ArithmeticEngine()
+    result = engine.add(a, b)
+    print(f"1.5 + 2.0 = {result.to_float()}")
+
+    print("\nFP8 support is now exposed and runnable from the package.")
+
+
+if __name__ == "__main__":
+    main()

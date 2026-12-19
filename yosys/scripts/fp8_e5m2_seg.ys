@@ -1,0 +1,51 @@
+# ==============================================================================
+# SCRIPT DE SÍNTESIS YOSYS - FP8 ADDER SEGMENTADO (SkyWater 130nm)
+# ==============================================================================
+
+# 1. Cargar la biblioteca de celdas SkyWater
+read_liberty -lib technology/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+# 2. Cargar el diseño
+read_slang --top fp8_e5m2_adder_seg -F scripts/fp8_e5m2_seg.flist --allow-use-before-declare --ignore-assertions
+
+# 3. Flujo de Síntesis Estándar y Optimización
+synth -top fp8_e5m2_adder_seg
+
+# 4. Aplanamiento
+flatten
+opt -purge
+
+# 5. Mapeo tecnológico genérico
+techmap
+opt -purge
+
+# 6. Mapeo de Flip-Flops a la librería Liberty
+dfflibmap -liberty technology/sky130_fd_sc_hd__tt_025C_1v80.lib
+opt -purge
+
+# ==============================================================================
+# 7. Mapeo y Optimización Secuencial con ABC
+# ==============================================================================
+# -dff: Obliga a ABC a considerar los Flip-Flops y optimizar los caminos de registros
+# -D 1 establece un objetivo de retardo para ABC; no es una medida de Fmax.
+abc -liberty technology/sky130_fd_sc_hd__tt_025C_1v80.lib -dff -D 1
+
+# Limpieza profunda post-ABC
+opt_clean -purge
+
+# ==============================================================================
+# 8. REPORTES Y ANÁLISIS DE LA RUTA TOPOLÓGICA PIPELINE
+# ==============================================================================
+
+# Generar estadísticas de celdas SkyWater
+tee -o reports/fp8_adder_e5m2_seg_stat.rpt stat -liberty technology/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+# Análisis de la ruta topológica (no es un análisis STA de retardos)
+log "--------------------------------------------------------"
+log "  REPORTANDO RUTA TOPOLÓGICA PIPELINE                  "
+log "--------------------------------------------------------"
+
+tee -o reports/fp8_adder_e5m2_seg_critical_path.rpt ltp
+
+
+write_verilog -noattr ./build/fp8_e5m2_adder_seg_synth.v
