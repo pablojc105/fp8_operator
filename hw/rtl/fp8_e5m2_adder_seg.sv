@@ -25,6 +25,7 @@ module fp8_e5m2_adder_seg (
     logic a_is_nan, b_is_nan, any_nan;
     logic a_is_inf, b_is_inf, any_inf;
     logic inf_error;
+    logic is_diff;
 
     assign a_is_nan = (exp_a == 5'b11111) && (man_a != 2'b00);
     assign b_is_nan = (exp_b == 5'b11111) && (man_b != 2'b00);
@@ -60,7 +61,6 @@ module fp8_e5m2_adder_seg (
     
     logic bit_imp_a, bit_imp_b;
     logic is_sum;
-    logic is_diff;
 
     logic sign_final;
     logic a_greater_than_b;

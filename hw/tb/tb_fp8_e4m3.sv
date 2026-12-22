@@ -10,17 +10,23 @@ logic [7:0] op_b;
 logic [7:0] result;
 
 string firmware_path;
-localparam ARRAY_SIZE = 1024;
-localparam MAX_COUNT = 1023;
+localparam ARRAY_SIZE = 65536;
 
 logic [7:0] shadow_mem [3*ARRAY_SIZE];
 logic [7:0] stack_a [ARRAY_SIZE];
 logic [7:0] stack_b [ARRAY_SIZE];
 logic [7:0] expected_results [ARRAY_SIZE];
 
-logic [$clog2(ARRAY_SIZE)-1:0] count;
+logic [16:0] count;
+logic [16:0] test_count;
 
   initial begin
+    test_count = 17'd65536;
+    if ($value$plusargs("NUM_TESTS=%d", test_count)) begin
+      if (test_count == 17'd0 || test_count > 17'd65536) begin
+        $fatal(1, "[TB] NUM_TESTS must be between 1 and 65536");
+      end
+    end
     
     // Initialize the memory image
     for (int i = 0; i < 3*ARRAY_SIZE; i++) begin
@@ -57,12 +63,11 @@ logic [$clog2(ARRAY_SIZE)-1:0] count;
 always_ff @(posedge clk_i or negedge rst_ni) begin //FSM alimentador del DUT
     done_o = 0;
     if (rst_ni) begin
-        op_a = stack_a[count];
-        op_b = stack_b[count];
-        if (count == MAX_COUNT) begin 
-            count  = 0;
-            done_o = 1;
-        end else count = count + 1;
+        if (count < test_count) begin
+            op_a = stack_a[count[15:0]];
+            op_b = stack_b[count[15:0]];
+            count = count + 17'd1;
+        end else done_o = 1;
     end else begin
         op_a = 8'h00;
         op_b = 8'h00;
@@ -80,12 +85,12 @@ fp8_e4m3_adder dut (
 /* verilator coverage_off */
 
 always_ff @(posedge clk_i) begin //Comprobador de resultados
-    if (rst_ni && count != 0) begin
+    if (rst_ni && count != 17'd0) begin
         //$display("\n Overflow: %d", dut.co_z);
-        if (result == expected_results[count-1]) begin
+        if (result == expected_results[count[15:0] - 16'd1]) begin
             $display("[OK] Caso %0d: %h + %h = %h", count, op_a, op_b, result);
         end else begin 
-            $display("[ERROR] Caso %0d: %h + %h. Resultado: %h, se esperaba %h", count, op_a, op_b, result, expected_results[count-1]);
+            $display("[ERROR] Caso %0d: %h + %h. Resultado: %h, se esperaba %h", count, op_a, op_b, result, expected_results[count[15:0] - 16'd1]);
         end
     end
 end

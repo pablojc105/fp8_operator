@@ -15,7 +15,7 @@ int main(int argc, char **argv) {
     tfp->open("wave.vcd");            // archivo de salida
 
     vluint64_t sim_time = 0;
-    const vluint64_t MAX_TIME = 10000;  // ciclos reducidos para ver output
+    const vluint64_t MAX_TIME = 150000;
 
     dut->clk_i = 0;
     dut->rst_ni = 0;

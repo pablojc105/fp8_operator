@@ -3,7 +3,13 @@ TB_CPP = $(TOP_MODULE).cpp
 VERILATOR = verilator
 OBJ_DIR = obj_dir
 VLT_FILE = $(TOP_MODULE).vlt
+ifeq ($(FAST_TEST),1)
 FW ?= ../test_arrays/tb_vectors_e4m3.hex
+TEST_COUNT ?= 1024
+else
+FW ?= ../test_arrays/full_test_vectors_e4m3.hex
+TEST_COUNT ?= 65536
+endif
 
 # Cobertura y trazado
 COV_DAT = coverage.dat
@@ -36,7 +42,7 @@ compile:
 # Ejecución de la simulación (genera coverage.dat)
 run: compile
 	@echo "Ejecutamos la compilación"
-	./$(OBJ_DIR)/V$(TOP_MODULE) +FIRMWARE_PATH=$(FW)
+	./$(OBJ_DIR)/V$(TOP_MODULE) +FIRMWARE_PATH=$(FW) +NUM_TESTS=$(TEST_COUNT)
 	@echo "Finalizada la ejecución de la compilación"
 
 # Target para generar el reporte de cobertura HTML
