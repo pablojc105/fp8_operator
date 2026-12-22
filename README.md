@@ -150,6 +150,7 @@ As proof of concept, the **combinational** adders were integrated into X-HEEP
 
 The pipelined variants were not integrated in the SoC. The integration files
 and firmware are described in the thesis (chapters 3.5 and 4.1.5).
+See the [X-HEEP integration repository](https://github.com/pablojc105/GR-HEEP-FP8-Acc.git).
 
 ## Application and tool dependencies
 
@@ -402,6 +403,7 @@ núcleo `cv32e40px`:
 
 Las variantes segmentadas no se integraron en el SoC. Los archivos de integración
 y el firmware se describen en el TFM (capítulos 3.5 y 4.1.5).
+Consulta el [repositorio de integración con X-HEEP](https://github.com/pablojc105/GR-HEEP-FP8-Acc.git).
 
 ## Dependencias de aplicaciones y herramientas
 
