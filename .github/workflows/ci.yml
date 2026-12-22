@@ -110,56 +110,8 @@ jobs:
         working-directory: sim/${{ matrix.directory }}
         env:
           TOP_MODULE: ${{ matrix.top }}
-          LINT_CONTROL_FILE: .ci-lint-waivers.vlt
         run: |
-          trap 'rm -f "$LINT_CONTROL_FILE"' EXIT
-          cat > "$LINT_CONTROL_FILE" <<'EOF'
-          `verilator_config
-
-          // Existing source formatting is preserved; these waive only EOF-newline warnings.
-          lint_off -rule EOFNEWLINE -file "*kogge_stone_subs_4b.sv" -lines 54
-          lint_off -rule EOFNEWLINE -file "*kogge_stone_subs_5b.sv" -lines 94
-          lint_off -rule EOFNEWLINE -file "*kogge_stone_adder_8b.sv" -lines 66
-          lint_off -rule EOFNEWLINE -file "*leading_one_detector_7b.sv" -lines 19
-          lint_off -rule EOFNEWLINE -file "*leading_one_detector_6b.sv" -lines 18
-          lint_off -rule EOFNEWLINE -file "*tb_fp8_e4m3.sv" -lines 98
-          lint_off -rule EOFNEWLINE -file "*tb_fp8_e4m3_seg.sv" -lines 105
-          lint_off -rule EOFNEWLINE -file "*tb_fp8_e5m2.sv" -lines 95
-          lint_off -rule EOFNEWLINE -file "*tb_fp8_e5m2_seg.sv" -lines 105
-
-          // Empty carry outputs are intentionally unused by these fixed-width datapaths.
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e4m3_adder.sv" -lines 48
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e4m3_adder.sv" -lines 101
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e4m3_adder_seg.sv" -lines 50
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e4m3_adder_seg.sv" -lines 110
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e5m2_adder.sv" -lines 58
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e5m2_adder.sv" -lines 115
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e5m2_adder_seg.sv" -lines 59
-          lint_off -rule PINCONNECTEMPTY -file "*fp8_e5m2_adder_seg.sv" -lines 116
-
-          // These existing testbench/DUT processes use blocking assignments intentionally.
-          lint_off -rule BLKSEQ -file "*tb_fp8_e4m3.sv" -lines 63-74
-          lint_off -rule BLKSEQ -file "*tb_fp8_e4m3_seg.sv" -lines 70-81
-          lint_off -rule BLKSEQ -file "*tb_fp8_e5m2.sv" -lines 65-76
-          lint_off -rule BLKSEQ -file "*tb_fp8_e5m2_seg.sv" -lines 70-81
-          lint_off -rule BLKSEQ -file "*fp8_e4m3_adder_seg.sv" -lines 121-141
-          lint_off -rule BLKSEQ -file "*fp8_e5m2_adder_seg.sv" -lines 140-166
-
-          // Aggregates/upper bits retained in the existing FP8 datapaths are unused here.
-          lint_off -rule UNUSEDSIGNAL -file "*kogge_stone_adder_8b.sv" -lines 46
-          lint_off -rule UNUSEDSIGNAL -file "*fp8_e5m2_adder.sv" -lines 25
-          lint_off -rule UNUSEDSIGNAL -file "*fp8_e5m2_adder.sv" -lines 88
-          lint_off -rule UNUSEDSIGNAL -file "*fp8_e5m2_adder.sv" -lines 125
-          lint_off -rule UNUSEDSIGNAL -file "*fp8_e5m2_adder_seg.sv" -lines 26
-          lint_off -rule UNUSEDSIGNAL -file "*fp8_e5m2_adder_seg.sv" -lines 89
-
-          // Reset is asynchronous for the feeder and intentionally observed in the checker.
-          lint_off -rule SYNCASYNCNET -file "*tb_fp8_e4m3.sv"
-          lint_off -rule SYNCASYNCNET -file "*tb_fp8_e4m3_seg.sv"
-          lint_off -rule SYNCASYNCNET -file "*tb_fp8_e5m2.sv"
-          lint_off -rule SYNCASYNCNET -file "*tb_fp8_e5m2_seg.sv"
-          EOF
-          verilator --lint-only -Wall --top-module "$TOP_MODULE" "$LINT_CONTROL_FILE" -f run.f
+          verilator --lint-only --top-module "$TOP_MODULE" "$TOP_MODULE.vlt" -f run.f
 
       - name: Run simulation target
         env:
