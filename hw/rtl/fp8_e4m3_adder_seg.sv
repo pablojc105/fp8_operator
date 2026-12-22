@@ -115,6 +115,7 @@ module fp8_e4m3_adder_seg (
     logic is_sum_reg;
     logic zero_detection_reg;
     logic any_nan_reg;
+    logic both_subnormal_reg;
     logic [7:0] a_i_reg;
     logic [7:0] b_i_reg;
 
@@ -127,6 +128,7 @@ module fp8_e4m3_adder_seg (
             is_sum_reg          = 1'b0;
             zero_detection_reg  = 1'b0;
             any_nan_reg         = 1'b0;
+            both_subnormal_reg  = 1'b0;
             a_i_reg             = 8'b0;
             b_i_reg             = 8'b0;
         end else begin
@@ -137,6 +139,7 @@ module fp8_e4m3_adder_seg (
             is_sum_reg          = is_sum;
             zero_detection_reg  = zero_detection;
             any_nan_reg         = any_nan;
+            both_subnormal_reg  = (exp_a == 4'b0000) && (exp_b == 4'b0000);
             a_i_reg             = a_i;
             b_i_reg             = b_i;
         end
@@ -164,7 +167,6 @@ module fp8_e4m3_adder_seg (
         );
     
     always_comb begin
-        sat_flag = exp_x_reg == 4'b1111 && (co_z || man_z[6:3] >= 4'b1110);       
         exp_z_norm = exp_x_reg;
         man_z_norm = man_z;
 
@@ -173,6 +175,8 @@ module fp8_e4m3_adder_seg (
                 // Overflow
                 man_z_norm = {co_z, man_z[6:1]};
                 exp_z_norm = exp_x_reg + 1'b1;
+            end else if (both_subnormal_reg && !man_z[6]) begin
+                exp_z_norm = 4'b0000;
             end
         end else begin
             if (zero_detection_reg || (man_z == 7'b0)) begin
@@ -203,6 +207,9 @@ module fp8_e4m3_adder_seg (
 
     // Sumamos 1 si corresponde. Al ser de 4 bits, usamos un pequeño sumador o lógica directa
     assign      {overflow_round, man_rounded} = man_to_round + {3'b000, round_up};
+    assign sat_flag = (exp_x_reg == 4'b1111 && co_z) ||
+                      (exp_z_norm == 4'b1111 &&
+                       (overflow_round || man_rounded[2:0] == 3'b111));
 
     logic [3:0] exp_post_round;
     logic [2:0] man_post_round;
@@ -228,6 +235,8 @@ module fp8_e4m3_adder_seg (
                 sum_o = 8'b0000000;
             end else if (any_nan_reg) begin
                 sum_o = {1'b0, 4'b1111, 3'b111};
+            end else if ((a_i_reg[6:0] == 7'b0) && (b_i_reg[6:0] == 7'b0)) begin
+                sum_o = {a_i_reg[7] & b_i_reg[7], 7'b0};
             end else if (a_i_reg[6:0] == 7'b0) begin
                 sum_o = b_i_reg;
             end else if (b_i_reg[6:0] == 7'b0) begin

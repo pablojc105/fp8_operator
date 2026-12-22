@@ -19,8 +19,13 @@ int main(int argc, char **argv) {
 
     dut->clk_i = 0;
     dut->rst_ni = 0;
+    int extra_cycles = -1;
 
-    while (!Verilated::gotFinish() && sim_time < MAX_TIME && (dut->done_o == 0)) {
+    while (!Verilated::gotFinish() && sim_time < MAX_TIME) {
+        if (dut->done_o == 1 && extra_cycles == -1) {
+            extra_cycles = 2;
+        }
+
         // Reset durante los primeros 5 ciclos
         if (sim_time == 5) {
             dut->rst_ni = 1;
@@ -35,6 +40,13 @@ int main(int argc, char **argv) {
         tfp->dump(sim_time);  // <-- vuelca el estado actual
 
         sim_time++;
+
+        if (extra_cycles > 0) {
+            extra_cycles--;
+            if (extra_cycles == 0) {
+                break;
+            }
+        }
     }
 
     if (Verilated::gotFinish()) {

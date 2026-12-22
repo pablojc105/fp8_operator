@@ -131,6 +131,7 @@ module fp8_e5m2_adder_seg (
     logic is_sum_reg;
     logic zero_detection_reg;
     logic any_nan_reg;
+    logic both_subnormal_reg;
     logic [7:0] a_i_reg;
     logic [7:0] b_i_reg;
     logic a_is_inf_reg;
@@ -146,6 +147,7 @@ module fp8_e5m2_adder_seg (
             is_sum_reg          = 1'b0;
             zero_detection_reg  = 1'b0;
             any_nan_reg         = 1'b0;
+            both_subnormal_reg  = 1'b0;
             zero_detection_reg  = 1'b0;
             any_nan_reg         = 1'b0;
             a_i_reg             = 8'b0;
@@ -160,6 +162,7 @@ module fp8_e5m2_adder_seg (
             is_sum_reg          = is_sum;
             zero_detection_reg  = zero_detection;
             any_nan_reg         = any_nan;
+            both_subnormal_reg  = (exp_a == 5'b00000) && (exp_b == 5'b00000);
             a_i_reg             = a_i;
             b_i_reg             = b_i;
             a_is_inf_reg        = a_is_inf;
@@ -187,6 +190,8 @@ module fp8_e5m2_adder_seg (
                 // Overflow en la mantisa
                 man_z_norm = {co_z, man_z[5:1]};
                 exp_z_norm = exp_x_reg + 1'b1;
+            end else if (both_subnormal_reg && !man_z[5]) begin
+                exp_z_norm = 5'b00000;
             end
         end else begin
             if (zero_detection_reg || (man_z == 6'd0)) begin
@@ -239,6 +244,8 @@ module fp8_e5m2_adder_seg (
         end else if (any_nan_reg) begin
             // NaN Canónico en E5M2 (0x7E)
             sum_o = {1'b0, 5'b11111, 2'b01};
+        end else if ((a_i_reg[6:0] == 7'b0) && (b_i_reg[6:0] == 7'b0)) begin
+            sum_o = {a_i_reg[7] & b_i_reg[7], 7'b0};
         end else if (a_is_inf_reg) begin
             sum_o = a_i_reg;
         end else if (b_is_inf_reg) begin

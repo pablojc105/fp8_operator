@@ -138,6 +138,8 @@ module fp8_e5m2_adder (
                 // Overflow en la mantisa
                 man_z_norm = {co_z, man_z[5:2], man_z[1] | man_z[0]};
                 exp_z_norm = exp_x + 1'b1;
+            end else if ((exp_a == 5'b00000) && (exp_b == 5'b00000) && !man_z[5]) begin
+                exp_z_norm = 5'b00000;
             end
         end else begin
             if (zero_detection || (man_z == 6'd0)) begin
@@ -190,6 +192,8 @@ module fp8_e5m2_adder (
         end else if (any_nan) begin
             // NaN Canónico en E5M2 (0x7D)
             sum_o = {1'b0, 5'b11111, 2'b01};
+        end else if ((a_i[6:0] == 7'b0) && (b_i[6:0] == 7'b0)) begin
+            sum_o = {sign_a & sign_b, 7'b0};
         end else if (a_is_inf) begin
             sum_o = a_i;
         end else if (b_is_inf) begin

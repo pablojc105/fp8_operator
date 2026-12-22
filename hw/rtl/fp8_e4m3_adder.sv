@@ -114,7 +114,6 @@ module fp8_e4m3_adder (
     );
     
     always_comb begin
-        sat_flag = exp_x == 4'b1111 && (co_z || man_z[6:3] >= 4'b1110);       
         exp_z_norm = exp_x;
         man_z_norm = man_z;
 
@@ -123,6 +122,8 @@ module fp8_e4m3_adder (
                 // Overflow en mantisa
                 man_z_norm = {co_z, man_z[6:1]};
                 exp_z_norm = exp_x + 1'b1;
+            end else if ((exp_a == 4'b0000) && (exp_b == 4'b0000) && !man_z[6]) begin
+                exp_z_norm = 4'b0000;
             end
         end else begin
             if (zero_detection || (man_z == 7'b0)) begin
@@ -149,6 +150,9 @@ module fp8_e4m3_adder (
     assign man_to_round = man_z_norm[6:3]; 
 
     assign {overflow_round, man_rounded} = man_to_round + {3'b000, round_up}; 
+    assign sat_flag = (exp_x == 4'b1111 && co_z) ||
+                      (exp_z_norm == 4'b1111 &&
+                       (overflow_round || man_rounded[2:0] == 3'b111));
 
     logic [3:0] exp_post_round;
     logic [2:0] man_post_round;
@@ -178,6 +182,8 @@ module fp8_e4m3_adder (
         end else if (any_nan) begin
             // NaN Canónico (0x7F)
             sum_o = {1'b0, 4'b1111, 3'b111};
+        end else if ((a_i[6:0] == 7'b0) && (b_i[6:0] == 7'b0)) begin
+            sum_o = {sign_a & sign_b, 7'b0};
         end else if (a_i[6:0] == 7'b0) begin
             sum_o = b_i;
         end else if (b_i[6:0] == 7'b0) begin
