@@ -110,8 +110,9 @@ jobs:
         working-directory: sim/${{ matrix.directory }}
         env:
           TOP_MODULE: ${{ matrix.top }}
-          LINT_CONTROL_FILE: ${{ runner.temp }}/fp8-lint-waivers.vlt
+          LINT_CONTROL_FILE: .ci-lint-waivers.vlt
         run: |
+          trap 'rm -f "$LINT_CONTROL_FILE"' EXIT
           cat > "$LINT_CONTROL_FILE" <<'EOF'
           `verilator_config
 
@@ -163,17 +164,33 @@ jobs:
       - name: Run simulation target
         env:
           SIM_TARGET: ${{ matrix.sim_target }}
+          EXPECTED_TESTS: 65536
         run: |
           set -o pipefail
-          make "$SIM_TARGET" 2>&1 | tee "$RUNNER_TEMP/${{ matrix.variant }}-simulation.log"
-          if grep -q '\[ERROR\]' "$RUNNER_TEMP/${{ matrix.variant }}-simulation.log"; then
-            echo "Simulation reported mismatched test vectors." >&2
-            exit 1
-          fi
-          if grep -q 'MAX_TIME=' "$RUNNER_TEMP/${{ matrix.variant }}-simulation.log"; then
-            echo "Simulation hit its maximum-time guard." >&2
-            exit 1
-          fi
+          simulation_log="$RUNNER_TEMP/${{ matrix.variant }}-simulation.log"
+          make "$SIM_TARGET" 2>&1 | tee "$simulation_log"
+          python3 - "$simulation_log" "$EXPECTED_TESTS" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          log = Path(sys.argv[1]).read_text(encoding="utf-8")
+          expected = int(sys.argv[2])
+          passed = len(re.findall(r"^\[OK\]", log, re.MULTILINE))
+          failed = len(re.findall(r"^\[ERROR\]", log, re.MULTILINE))
+          checked = passed + failed
+          percentage = 100.0 * passed / expected
+          print(
+              f"Vector correctness: {passed}/{expected} "
+              f"({percentage:.4f}%); checked: {checked}/{expected}; "
+              f"mismatches: {failed}"
+          )
+
+          if "MAX_TIME=" in log:
+              sys.exit("Simulation hit its maximum-time guard")
+          if passed != expected or failed:
+              sys.exit("Simulation did not pass all expected vectors")
+          PY
 
       - name: Run coverage target
         env:
