@@ -459,9 +459,12 @@ class ArithmeticEngine:
         self.flush_to_zero = flush_to_zero
     
     def add(self, a: FloatingPointBase, b: FloatingPointBase) -> FloatingPointBase:
-        """Add two floating-point values - placeholder implementation"""  
-        # This needs full implementation with proper alignment, addition, normalization
+        """Add two floating-point values."""
         result_float = a.to_float() + b.to_float()
+        if isinstance(a, FP8E4M3):
+            return FP8E4M3.from_float(result_float)
+        if isinstance(a, FP8E5M2):
+            return FP8E5M2.from_float(result_float)
         return type(a)(result_float)
     
     def multiply(self, a: FloatingPointBase, b: FloatingPointBase) -> FloatingPointBase:

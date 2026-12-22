@@ -55,6 +55,9 @@ jobs:
       - name: Install package and development dependencies
         run: python -m pip install -e ".[dev]"
 
+      - name: Run FP8 example
+        run: python python_scripts/example_fp8.py
+
       - name: Run pytest
         run: pytest
 
