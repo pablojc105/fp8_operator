@@ -1,3 +1,5 @@
+[![CI](https://github.com/pablojc105/fp8_operator/actions/workflows/ci.yml/badge.svg)](https://github.com/pablojc105/fp8_operator/actions/workflows/ci.yml)
+
 # FP8 Hardware Adders
 
 🇬🇧 English · [🇪🇸 Español](#operadores-de-suma-fp8-en-hardware)
@@ -176,6 +178,23 @@ make sim-e5m2-seg
 Use `make sim` to run all four, `make compile` to build them without running,
 `make coverage` to generate their coverage reports, or `make clean` to remove
 simulation build outputs.
+
+## Continuous Integration
+
+GitHub Actions runs `pytest`, Verilator lint, RTL simulations, and a 100% line
+coverage gate. It does not cover synthesis, FPGA bitstreams, or ASIC flows.
+
+Run the same checks locally with:
+
+```sh
+python -m pip install -e ".[dev]"
+pytest
+make sim-e4m3
+make sim-e4m3-seg
+make sim-e5m2
+make sim-e5m2-seg
+make coverage
+```
 
 ## Python library and attribution
 
@@ -411,6 +430,24 @@ make sim-e5m2-seg
 Usa `make sim` para ejecutar los cuatro, `make compile` para compilarlos sin
 ejecutarlos, `make coverage` para generar sus informes de cobertura o
 `make clean` para borrar los artefactos de compilación de simulación.
+
+## Integración continua
+
+GitHub Actions ejecuta `pytest`, el lint de Verilator, las simulaciones RTL y
+una comprobación que exige el 100 % de cobertura de líneas. No cubre síntesis,
+bitstreams FPGA ni flujos ASIC.
+
+Ejecuta localmente las mismas comprobaciones con:
+
+```sh
+python -m pip install -e ".[dev]"
+pytest
+make sim-e4m3
+make sim-e4m3-seg
+make sim-e5m2
+make sim-e5m2-seg
+make coverage
+```
 
 ## Biblioteca Python y atribución
 

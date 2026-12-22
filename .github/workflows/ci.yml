@@ -1,0 +1,235 @@
+name: CI
+
+on:
+  pull_request:
+    paths:
+      - "hw/rtl/**"
+      - "hw/tb/**"
+      - "fplib/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "Makefile"
+      - "**/Makefile"
+      - "scripts/**"
+      - "sim/tb_fp8_*/**"
+      - ".github/workflows/ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "hw/rtl/**"
+      - "hw/tb/**"
+      - "fplib/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "Makefile"
+      - "**/Makefile"
+      - "scripts/**"
+      - "sim/tb_fp8_*/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: pytest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and development dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run pytest
+        run: pytest
+
+  lint-and-sim:
+    name: lint-and-sim (${{ matrix.variant }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: e4m3
+            directory: tb_fp8_e4m3
+            top: tb_fp8_e4m3
+            sim_target: sim-e4m3
+            coverage_target: coverage-e4m3
+          - variant: e4m3-seg
+            directory: tb_fp8_e4m3_seg
+            top: tb_fp8_e4m3_seg
+            sim_target: sim-e4m3-seg
+            coverage_target: coverage-e4m3-seg
+          - variant: e5m2
+            directory: tb_fp8_e5m2
+            top: tb_fp8_e5m2
+            sim_target: sim-e5m2
+            coverage_target: coverage-e5m2
+          - variant: e5m2-seg
+            directory: tb_fp8_e5m2_seg
+            top: tb_fp8_e5m2_seg
+            sim_target: sim-e5m2-seg
+            coverage_target: coverage-e5m2-seg
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@c7845bc0d335c8076aa22047e85972caa8a916df
+        with:
+          version: "2025-09-01"
+
+      - name: Install LCOV for genhtml
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes lcov
+
+      - name: Print and verify Verilator version
+        run: |
+          verilator --version
+          verilator --version | grep -Fqx 'Verilator 5.041 devel rev v5.040-11-gb3e70efa3'
+
+      - name: Lint with Verilator
+        working-directory: sim/${{ matrix.directory }}
+        env:
+          TOP_MODULE: ${{ matrix.top }}
+          LINT_CONTROL_FILE: ${{ runner.temp }}/fp8-lint-waivers.vlt
+        run: |
+          cat > "$LINT_CONTROL_FILE" <<'EOF'
+          `verilator_config
+
+          // Existing source formatting is preserved; these waive only EOF-newline warnings.
+          lint_off -rule EOFNEWLINE -file "../../hw/rtl/kogge_stone_subs_4b.sv" -lines 54
+          lint_off -rule EOFNEWLINE -file "../../hw/rtl/kogge_stone_subs_5b.sv" -lines 94
+          lint_off -rule EOFNEWLINE -file "../../hw/rtl/kogge_stone_adder_8b.sv" -lines 66
+          lint_off -rule EOFNEWLINE -file "../../hw/rtl/leading_one_detector_7b.sv" -lines 19
+          lint_off -rule EOFNEWLINE -file "../../hw/rtl/leading_one_detector_6b.sv" -lines 18
+          lint_off -rule EOFNEWLINE -file "../../hw/tb/tb_fp8_e4m3.sv" -lines 98
+          lint_off -rule EOFNEWLINE -file "../../hw/tb/tb_fp8_e4m3_seg.sv" -lines 105
+          lint_off -rule EOFNEWLINE -file "../../hw/tb/tb_fp8_e5m2.sv" -lines 95
+          lint_off -rule EOFNEWLINE -file "../../hw/tb/tb_fp8_e5m2_seg.sv" -lines 105
+
+          // Empty carry outputs are intentionally unused by these fixed-width datapaths.
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e4m3_adder.sv" -lines 48
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e4m3_adder.sv" -lines 101
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e4m3_adder_seg.sv" -lines 50
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e4m3_adder_seg.sv" -lines 110
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e5m2_adder.sv" -lines 58
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e5m2_adder.sv" -lines 115
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e5m2_adder_seg.sv" -lines 59
+          lint_off -rule PINCONNECTEMPTY -file "../../hw/rtl/fp8_e5m2_adder_seg.sv" -lines 116
+
+          // These existing testbench/DUT processes use blocking assignments intentionally.
+          lint_off -rule BLKSEQ -file "../../hw/tb/tb_fp8_e4m3.sv" -lines 63-74
+          lint_off -rule BLKSEQ -file "../../hw/tb/tb_fp8_e4m3_seg.sv" -lines 70-81
+          lint_off -rule BLKSEQ -file "../../hw/tb/tb_fp8_e5m2.sv" -lines 65-76
+          lint_off -rule BLKSEQ -file "../../hw/tb/tb_fp8_e5m2_seg.sv" -lines 70-81
+          lint_off -rule BLKSEQ -file "../../hw/rtl/fp8_e4m3_adder_seg.sv" -lines 121-141
+          lint_off -rule BLKSEQ -file "../../hw/rtl/fp8_e5m2_adder_seg.sv" -lines 140-166
+
+          // Aggregates/upper bits retained in the existing FP8 datapaths are unused here.
+          lint_off -rule UNUSEDSIGNAL -file "../../hw/rtl/kogge_stone_adder_8b.sv" -lines 46
+          lint_off -rule UNUSEDSIGNAL -file "../../hw/rtl/fp8_e5m2_adder.sv" -lines 25
+          lint_off -rule UNUSEDSIGNAL -file "../../hw/rtl/fp8_e5m2_adder.sv" -lines 88
+          lint_off -rule UNUSEDSIGNAL -file "../../hw/rtl/fp8_e5m2_adder.sv" -lines 125
+          lint_off -rule UNUSEDSIGNAL -file "../../hw/rtl/fp8_e5m2_adder_seg.sv" -lines 26
+          lint_off -rule UNUSEDSIGNAL -file "../../hw/rtl/fp8_e5m2_adder_seg.sv" -lines 89
+
+          // Reset is asynchronous for the feeder and intentionally observed in the checker.
+          lint_off -rule SYNCASYNCNET -file "../../hw/tb/tb_fp8_e4m3.sv"
+          lint_off -rule SYNCASYNCNET -file "../../hw/tb/tb_fp8_e4m3_seg.sv"
+          lint_off -rule SYNCASYNCNET -file "../../hw/tb/tb_fp8_e5m2.sv"
+          lint_off -rule SYNCASYNCNET -file "../../hw/tb/tb_fp8_e5m2_seg.sv"
+          EOF
+          verilator --lint-only -Wall --top-module "$TOP_MODULE" "$LINT_CONTROL_FILE" -f run.f
+
+      - name: Run simulation target
+        env:
+          SIM_TARGET: ${{ matrix.sim_target }}
+        run: |
+          set -o pipefail
+          make "$SIM_TARGET" 2>&1 | tee "$RUNNER_TEMP/${{ matrix.variant }}-simulation.log"
+          if grep -q '\[ERROR\]' "$RUNNER_TEMP/${{ matrix.variant }}-simulation.log"; then
+            echo "Simulation reported mismatched test vectors." >&2
+            exit 1
+          fi
+          if grep -q 'MAX_TIME=' "$RUNNER_TEMP/${{ matrix.variant }}-simulation.log"; then
+            echo "Simulation hit its maximum-time guard." >&2
+            exit 1
+          fi
+
+      - name: Run coverage target
+        env:
+          COVERAGE_TARGET: ${{ matrix.coverage_target }}
+        run: |
+          set -o pipefail
+          make "$COVERAGE_TARGET" 2>&1 | tee "$RUNNER_TEMP/${{ matrix.variant }}-coverage.log"
+          if grep -q '\[ERROR\]' "$RUNNER_TEMP/${{ matrix.variant }}-coverage.log"; then
+            echo "Coverage simulation reported mismatched test vectors." >&2
+            exit 1
+          fi
+
+      - name: Enforce 100% line coverage
+        working-directory: sim/${{ matrix.directory }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          info_file = Path("coverage.info")
+          if not info_file.is_file():
+              sys.exit("coverage.info was not generated")
+
+          counts = []
+          for line in info_file.read_text(encoding="utf-8").splitlines():
+              if line.startswith("DA:"):
+                  count = line[3:].split(",", 1)[1].split(",", 1)[0]
+                  counts.append(int(count))
+
+          if not counts:
+              sys.exit("coverage.info contains no line-coverage records")
+
+          covered = sum(count > 0 for count in counts)
+          total = len(counts)
+          percentage = 100.0 * covered / total
+          print(f"Line coverage: {covered}/{total} ({percentage:.2f}%)")
+          if covered != total:
+              sys.exit("Line coverage is below the required 100%")
+          PY
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-${{ matrix.variant }}
+          path: |
+            sim/${{ matrix.directory }}/coverage.info
+            sim/${{ matrix.directory }}/cov_html/**
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload failure VCD
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: failure-vcd-${{ matrix.variant }}
+          path: sim/${{ matrix.directory }}/wave.vcd
+          retention-days: 7
+          if-no-files-found: ignore
